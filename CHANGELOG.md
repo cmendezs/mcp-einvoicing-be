@@ -9,8 +9,28 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+## [0.11.0] - 2026-12-08
+
+Peppol BIS Billing 3.1.0 (mandatory from 2027-02-22).
+
+### Changed
+- **Stricter party validation.** A Belgian VAT number in `vat_id` and a scheme `0208` electronic address must start with 0 or 1 and pass the modulo-97 check (`PEPPOL-COMMON-R062`, `PEPPOL-COMMON-R043`); separators and a leading `0208:` prefix are removed. A scheme `0088` electronic address must be a valid 13-digit GLN (`PEPPOL-COMMON-R040`). Invalid values are now rejected instead of being written to the XML.
+- `normalize_vat_be()` delegates to core and rejects numbers whose first digit is not 0 or 1.
+- Lower-bound pin on `mcp-einvoicing-core` raised to `>=1.40.0`.
+
+### Removed
+- The empty `standards/pint_be.py` placeholder and its test fixture: there is no PINT-BE specification.
+
+---
+
+## [0.10.4] - 2026-11-17
+
 ### Removed
 - `specs/peppol_bis_3/CEN-EN16931-UBL.sch`, an unused reference copy of the CEN EN 16931 UBL Schematron (version 1.3.15) that shipped inside the wheel. Nothing in the package read it, and its rule set (including the retired `BR-CO-25` and `BR-AF/AG-*`) no longer matches the base rules the validator actually runs, which come from `mcp-einvoicing-core`. The folder is kept empty so a deployer can still place a properly licensed compiled stylesheet there.
+
+---
+
+## [0.10.3] - 2026-11-17
 
 ### Changed
 - Lower-bound pin on `mcp-einvoicing-core` raised to `>=1.35.0`, which bundles the CEN EN 16931 base Schematron 1.3.17. `BR-CO-25` is no longer emitted by the base rules (retired upstream), so the validation round-trip test now expects `BR-61` only.

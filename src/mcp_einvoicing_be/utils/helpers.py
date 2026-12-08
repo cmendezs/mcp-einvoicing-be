@@ -4,8 +4,8 @@ Generic utilities (IBAN validation, amount/quantity formatting, date validation,
 XML element construction) are provided by mcp-einvoicing-core and should be
 imported from there.  Only Belgium-specific helpers live here.
 
-BE-TL-1 (resolved): normalize_vat_be now validates the modulo-97 check digit
-(identical to the IBAN modulo-97 algorithm) as mandated by SPF Finances.
+BE-TL-1 (resolved): normalize_vat_be validates the modulo-97 check digit
+mandated by SPF Finances.
 
 BE-TL-3 (resolved): vat_rate_to_category no longer maps every non-zero rate to
 "S".  Callers must pass an explicit VatCategory; this helper is retained only
@@ -17,6 +17,8 @@ from __future__ import annotations
 import re
 from typing import Any
 
+from mcp_einvoicing_core import TaxIdentifier
+
 
 def normalize_vat_be(vat_number: str) -> str:
     """Normalize a Belgian VAT/enterprise number to 'BE' + 10-digit format.
@@ -27,37 +29,19 @@ def normalize_vat_be(vat_number: str) -> str:
     - ``BE 0123.456.789``
     - ``0123.456.789``
 
-    Validates the modulo-97 check digit: the last two digits of the 10-digit
-    number must equal ``97 - (first_8_digits mod 97)`` (or 97 when the remainder
-    is 0).  This algorithm is identical to the IBAN check digit (ISO 7064 MOD 97-10).
+    The first digit (0 or 1) and the modulo-97 check digit are verified by core's
+    ``TaxIdentifier.validate_be_vat``.
 
     Raises:
         ValueError: if the string cannot be normalised to 10 digits, or if the
-            check digit is invalid.
+            first digit or the check digit is invalid.
     """
     cleaned = re.sub(r"[\s.\-]", "", vat_number.upper())
     digits = cleaned[2:] if cleaned.startswith("BE") else cleaned
 
-    if not re.fullmatch(r"\d{10}", digits):
-        raise ValueError(
-            f"Invalid Belgian VAT/enterprise number: {vat_number!r}. "
-            "Expected 10 digits (with optional 'BE' prefix)."
-        )
-
-    # BE-TL-1: Modulo-97 check digit validation (SPF Finances / FOD Financiën).
-    # The first digit is always 0 or 1.  The last 2 digits are the check digits.
-    # Algorithm: 97 - (int(first_8_digits) % 97) == int(last_2_digits)
-    # Edge case: when the remainder is 0 the check digits are 97.
-    first_eight = int(digits[:8])
-    check_digits = int(digits[8:])
-    expected = 97 - (first_eight % 97)
-    if expected == 0:
-        expected = 97
-    if check_digits != expected:
-        raise ValueError(
-            f"Invalid Belgian VAT/enterprise number: {vat_number!r}. "
-            f"Check digit mismatch: expected {expected:02d}, got {check_digits:02d}."
-        )
+    valid, error = TaxIdentifier.validate_be_vat(digits)
+    if not valid:
+        raise ValueError(f"Invalid Belgian VAT/enterprise number: {vat_number!r}. {error}")
 
     return f"BE{digits}"
 

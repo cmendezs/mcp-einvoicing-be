@@ -284,7 +284,6 @@ mcp-einvoicing-be/
 │       │   ├── __init__.py
 │       │   ├── peppol_bis_3.py    # Peppol BIS Billing 3.0 rules & customization IDs
 │       │   ├── ubl.py             # UBL 2.1 namespace constants & XML helpers
-│       │   ├── pint_be.py         # PINT-BE placeholder (removed in v0.4.0)
 │       │   └── mercurius.py       # Mercurius network config & overlay rules
 │       └── utils/
 │           ├── __init__.py
@@ -299,7 +298,6 @@ mcp-einvoicing-be/
 │   │   └── test_transformation.py
 │   └── fixtures/
 │       ├── invoice_valid_peppol.xml
-│       ├── invoice_valid_pint_be.xml
 │       └── invoice_invalid.xml
 ├── .github/
 │   └── workflows/

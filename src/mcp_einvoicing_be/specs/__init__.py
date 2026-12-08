@@ -6,8 +6,7 @@ fetch them from the official sources.
 
 Sources:
 - UBL 2.1 Invoice XSD: https://docs.oasis-open.org/ubl/os-UBL-2.1/
-- Peppol BIS 3.0 Schematron: https://github.com/OpenPeppol/poacc-upgrade-3/
-- PINT-BE Schematron (optional): https://github.com/OpenPeppol/pint-be/
+- Peppol BIS 3.0 Schematron: https://github.com/OpenPeppol/peppol-bis-invoice-3
 
 Authority references (from Royal Decree of 8 July 2025, MB/BS N. 157):
 - Art. 13ter: Peppol BIS 3.0 UBL is the mandatory base format.

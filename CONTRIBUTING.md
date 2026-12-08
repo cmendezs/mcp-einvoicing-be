@@ -60,7 +60,7 @@ uv run python scripts/gen_tool_reference.py --check
 - [ ] No lint errors (`ruff check`)
 - [ ] No type errors (`mypy src`)
 - [ ] New or changed behaviour is covered by tests
-- [ ] Validation fixes reference the relevant rule ID (e.g. `PINT-BE-R001`)
+- [ ] Validation fixes reference the relevant rule ID (e.g. `PEPPOL-COMMON-R043`)
 - [ ] `docs/TOOLS.md` regenerated if any tool or parameter changed
 - [ ] `CHANGELOG.md` updated under `[Unreleased]`
 

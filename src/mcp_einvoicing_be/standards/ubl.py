@@ -5,7 +5,7 @@ Subclasses EN16931UBLSerializer / EN16931UBLParser from mcp-einvoicing-core.
 BE-SC-2 (resolved): BEInvoice now extends EN16931Invoice, so the heavy
 _be_party_to_en16931 and line-recomputation adapter have been removed.  The
 only remaining transformation is resolving the short profile key ('peppol-bis-3'
-/ 'pint-be') to its full CustomizationID URN (BT-24), which the core UBL
+/ 'pint-eu') to its full CustomizationID URN (BT-24), which the core UBL
 serializer emits verbatim.
 
 BE-SH-1 (resolved): XML escaping is performed automatically by lxml inside the

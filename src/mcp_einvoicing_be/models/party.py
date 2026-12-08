@@ -11,6 +11,8 @@ from mcp_einvoicing_core import TaxIdentifier
 from mcp_einvoicing_core.en16931 import EN16931Address, EN16931Party
 from pydantic import AliasChoices, ConfigDict, Field, field_validator, model_validator
 
+from mcp_einvoicing_be.utils.helpers import normalize_vat_be
+
 
 class BEAddress(EN16931Address):
     """Belgian postal address.
@@ -91,11 +93,29 @@ class BEParty(EN16931Party):
         structured form only, and propagate ``peppol_scheme`` to
         ``electronic_address_scheme`` when an electronic address is given without
         an explicit scheme.
+
+        Applies the Peppol BIS Billing 3.1.0 identifier rules: a Belgian VAT number
+        (``PEPPOL-COMMON-R062``) and a 0208 enterprise number (``PEPPOL-COMMON-R043``)
+        are written without separators and check-digit verified, and a 0088 address
+        must be a valid GLN (``PEPPOL-COMMON-R040``).
         """
         if self.tax_id and not self.vat_id:
             self.vat_id = f"{self.tax_id.country_code}{self.tax_id.identifier}"
         if self.electronic_address and not self.electronic_address_scheme:
             self.electronic_address_scheme = self.peppol_scheme
+        if self.vat_id and self.vat_id.strip().upper().startswith("BE"):
+            self.vat_id = normalize_vat_be(self.vat_id)
+        if self.electronic_address:
+            # Accept the participant ID form "0208:0428759497"; the scheme is an attribute.
+            self.electronic_address = self.electronic_address.strip().removeprefix(
+                f"{self.electronic_address_scheme}:"
+            )
+        if self.electronic_address and self.electronic_address_scheme == "0208":
+            self.electronic_address = normalize_vat_be(self.electronic_address)[2:]
+        if self.electronic_address and self.electronic_address_scheme == "0088":
+            valid, error = TaxIdentifier.validate_gln(self.electronic_address)
+            if not valid:
+                raise ValueError(f"Invalid electronic address for scheme 0088: {error}")
         return self
 
 

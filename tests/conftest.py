@@ -68,13 +68,5 @@ def valid_peppol_xml() -> str:
 
 
 @pytest.fixture
-def valid_pint_be_xml() -> str:
-    path = FIXTURES_DIR / "invoice_valid_pint_be.xml"
-    if path.exists():
-        return path.read_text()
-    return ""
-
-
-@pytest.fixture
 def invalid_xml() -> str:
     return "<Invoice><broken"

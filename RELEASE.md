@@ -41,6 +41,13 @@ mcp-publisher publish
 
 ## Changelog
 
+### [0.11.0] - 2026-12-08
+#### Changed
+- Peppol BIS Billing 3.1.0: Belgian VAT numbers, `0208` enterprise numbers and `0088` GLNs are validated, and invalid values are rejected. Separators and a leading `0208:` prefix are removed.
+- Lower-bound pin on `mcp-einvoicing-core` raised to `>=1.40.0`.
+#### Removed
+- The empty PINT-BE placeholder.
+
 ### [0.10.4] - 2026-11-17
 #### Removed
 - `specs/peppol_bis_3/CEN-EN16931-UBL.sch`: an unused reference copy of the CEN EN 16931 UBL Schematron (1.3.15) that shipped in the wheel. Nothing read it, and its rules no longer match the base rules the validator runs (from `mcp-einvoicing-core`). The folder is kept empty for a deployer-supplied compiled stylesheet.

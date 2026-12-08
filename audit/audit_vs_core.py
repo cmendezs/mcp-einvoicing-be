@@ -42,7 +42,7 @@ from mcp_einvoicing_core.audit import (
 # CHECK 1 configuration — country-specific constants
 # ---------------------------------------------------------------------------
 
-# Peppol BIS 3.0 / PINT-BE is EN 16931 family.
+# Peppol BIS 3.0 is EN 16931 family.
 # BE-SC-2 resolved (2026-06): BEInvoice now extends EN16931Invoice.
 # BE-SH-3 resolved: _IS_EN16931_FAMILY set to True.
 _IS_EN16931_FAMILY: bool | None = True
@@ -88,7 +88,7 @@ _INTENTIONAL_OVERRIDES: dict[str, set[str]] = {
         "InvoiceParty",
     },
     "mcp_einvoicing_core.digital_signature": {
-        # OVERRIDE-REASON: Peppol AS4 transport handles its own signing; XAdES-EPES envelope signing is not required for PINT-BE
+        # OVERRIDE-REASON: Peppol AS4 transport handles its own signing; XAdES-EPES envelope signing is not required for Peppol BIS 3.0
         "BaseDocumentSigner",
         # OVERRIDE-REASON: XAdES signing config and signer not needed; Peppol BIS 3.0 uses AS4 transport-level signatures
         "XAdESSignerConfig",
@@ -98,7 +98,7 @@ _INTENTIONAL_OVERRIDES: dict[str, set[str]] = {
         "CAdESSignerConfig",
         # OVERRIDE-REASON: XMLDSigSigner/XMLDSigSignerConfig (core v1.4.0) is
         # the BR NF-e plain enveloped XML-DSig signer; not applicable to
-        # PINT-BE, which is signed at the AS4 transport level
+        # Peppol BIS 3.0, which is signed at the AS4 transport level
         "XMLDSigSigner",
         "XMLDSigSignerConfig",
         # OVERRIDE-REASON: load_certificate_der (core v1.16.0) is a helper for
@@ -200,7 +200,7 @@ _INTENTIONAL_OVERRIDES: dict[str, set[str]] = {
         "model_validator",
     },
     "mcp_einvoicing_core.pdf": {
-        # OVERRIDE-REASON: Peppol BIS 3.0 / PINT-BE does not mandate PDF/A-3 embedding; PDFEmbedder is not applicable
+        # OVERRIDE-REASON: Peppol BIS 3.0 does not mandate PDF/A-3 embedding; PDFEmbedder is not applicable
         "PDFEmbedder",
         # OVERRIDE-REASON: stdlib re-export in pdf module; not used directly by BE
         "Union",
@@ -236,7 +236,7 @@ _INTENTIONAL_OVERRIDES: dict[str, set[str]] = {
         "dataclass",
     },
     "mcp_einvoicing_core.qr": {
-        # OVERRIDE-REASON: Peppol BIS 3.0 / PINT-BE does not require QR code generation; generate_qr_png_base64 is not used
+        # OVERRIDE-REASON: Peppol BIS 3.0 does not require QR code generation; generate_qr_png_base64 is not used
         "generate_qr_png_base64",
     },
     "mcp_einvoicing_core.schematron": {

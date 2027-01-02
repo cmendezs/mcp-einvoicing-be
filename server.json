@@ -1,17 +1,17 @@
 {
   "$schema": "https://static.modelcontextprotocol.io/schemas/2025-12-11/server.schema.json",
   "name": "io.github.cmendezs/mcp-einvoicing-be",
-  "description": "Belgian e-invoicing MCP server: Peppol BIS 3.0, UBL 2.1, EU PINT v1.0.1, Mercurius.",
+  "description": "Belgian e-invoicing MCP server: Peppol BIS 3.0, UBL 2.1, EU PINT, Mercurius.",
   "repository": {
     "url": "https://github.com/cmendezs/mcp-einvoicing-be",
     "source": "github"
   },
-  "version": "0.11.0",
+  "version": "0.12.0",
   "packages": [
     {
       "registryType": "pypi",
       "identifier": "mcp-einvoicing-be",
-      "version": "0.11.0",
+      "version": "0.12.0",
       "transport": {
         "type": "stdio"
       },
@@ -26,6 +26,18 @@
         {
           "name": "PEPPOL_ENV",
           "description": "Peppol network environment: 'production' (default) or 'test'",
+          "isRequired": false,
+          "format": "string"
+        },
+        {
+          "name": "BE_PINT_EU_1_1_1_ARTEFACTS_DIR",
+          "description": "Folder of the unzipped official EU PINT 1.1.1 resource archive, used to validate pint-eu invoices sent up to 2027-03-07 (optional)",
+          "isRequired": false,
+          "format": "string"
+        },
+        {
+          "name": "BE_PINT_EU_1_1_2_ARTEFACTS_DIR",
+          "description": "Folder of the unzipped official EU PINT 1.1.2 resource archive, used to validate pint-eu invoices sent from 2027-03-08 (optional)",
           "isRequired": false,
           "format": "string"
         },

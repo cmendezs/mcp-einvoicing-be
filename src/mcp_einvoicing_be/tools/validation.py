@@ -1,6 +1,8 @@
 """Belgian invoice validation — subclasses BaseDocumentValidator from mcp-einvoicing-core.
 
-Three validation paths for peppol-bis-3/pint-eu, tried in order, plus one
+pint-eu with the rule folder of the applicable release configured (see
+standards/pint_eu.py) runs the official EU PINT rules. Otherwise, three
+validation paths for peppol-bis-3/pint-eu, tried in order, plus one
 package-local overlay:
 1. Local full Schematron XSLT (if ever downloaded via specs/download.py):
    delegates to core's load_schematron_validator() for full Peppol BIS 3.0
@@ -52,16 +54,26 @@ if a genuine one is added back later.
 from __future__ import annotations
 
 import logging
+import os
+from datetime import date
 from typing import Annotated, Any, Literal, cast
 
+from lxml import etree
 from mcp_einvoicing_core import (
     BaseDocumentValidator,
     DocumentValidationResult,
     ValidationError,
 )
+from mcp_einvoicing_core.rules_loader import RuleSetRun
+from mcp_einvoicing_core.xml_utils import safe_fromstring
 
 from mcp_einvoicing_be.specs import PEPPOL_BIS3_DIR
 from mcp_einvoicing_be.standards.mercurius import MERCURIUS_RULES
+from mcp_einvoicing_be.standards.pint_eu import (
+    PINT_EU_RULES_ENV,
+    pint_eu_release_for,
+    run_pint_eu_rules,
+)
 from mcp_einvoicing_be.utils.helpers import parse_ubl_xml
 
 _log = logging.getLogger(__name__)
@@ -108,6 +120,13 @@ _EN16931_BASE_ONLY_SCOPE_WARNING = (
     "(profile/process ID registration, EndpointID scheme, narrowed code "
     "lists) are NOT checked — this is not a full Peppol BIS3 conformance "
     "result (no confirmed OpenPeppol redistribution rights for the overlay)."
+)
+
+# Added to a pint-eu result when no rule folder is configured for the release
+# that applies, so the official EU PINT rules did not run.
+_PINT_EU_NOT_RUN_WARNING = (
+    "PINT-EU-RULES-NOT-RUN: the EU PINT {release} rules were not run. Set {env} "
+    "to the folder of the unzipped official EU PINT {release} resource archive."
 )
 
 # Added to every mercurius-profile result: MERCURIUS_RULES only covers the
@@ -220,18 +239,60 @@ class BEDocumentValidator(BaseDocumentValidator):
         )
         return self._validate_with_profile(xml, profile="peppol-bis-3")
 
-    def _validate_with_profile(self, xml: str, profile: str) -> DocumentValidationResult:
+    def _validate_pint_eu(self, xml: str, release: str) -> DocumentValidationResult:
+        """Run the official EU PINT rules of *release* from the operator folder."""
+        try:
+            is_credit_note = str(safe_fromstring(xml.encode("utf-8")).tag).endswith("}CreditNote")
+        except (etree.XMLSyntaxError, ValueError):
+            is_credit_note = False  # the rule run below reports the unreadable document
+        runs: list[RuleSetRun] = run_pint_eu_rules(release, is_credit_note, xml.encode("utf-8"))
+
+        errors: list[str] = []
+        warnings: list[str] = []
+        for run in runs:
+            if run.engine == "unavailable":
+                errors.append(f"PINT-EU-RULES-UNAVAILABLE: {run.name}: {run.reason}")
+            errors.extend(f"{m.rule_id}: {m.text}" for m in run.errors)
+            warnings.extend(f"{m.rule_id}: {m.text}" for m in run.warnings)
+        ran = all(run.engine == "run" for run in runs)
+        return DocumentValidationResult(
+            valid=ran and all(run.passed for run in runs),
+            errors=errors,
+            warnings=warnings,
+            metadata={
+                "profile": "pint-eu",
+                "engine": "schematron-xslt" if ran else "unavailable",
+                "scope": "pint-eu",
+                "rules_release": release,
+            },
+        )
+
+    def _validate_with_profile(
+        self, xml: str, profile: str, exchange_date: date | None = None
+    ) -> DocumentValidationResult:
         """Core validation logic.
 
-        - peppol-bis-3/pint-eu: real Schematron XSLT when loaded, otherwise an
-          explicit "unavailable" result (see module docstring).
+        - pint-eu with a rule folder set for the release that applies on
+          *exchange_date* (default today): the official EU PINT rules.
+        - peppol-bis-3, and pint-eu without such a folder: real Schematron XSLT
+          when loaded, otherwise an explicit "unavailable" result (see module
+          docstring).
         - mercurius: XPath overlay rules (MERCURIUS_RULES) plus a scope warning.
         - any other profile: explicit error, no silent default.
         """
         if profile in ("peppol-bis-3", "pint-eu"):
+            not_run: list[str] = []
+            if profile == "pint-eu":
+                release = pint_eu_release_for(exchange_date or date.today())
+                env = PINT_EU_RULES_ENV[release]
+                if os.environ.get(env, "").strip():
+                    return self._validate_pint_eu(xml, release)
+                not_run = [_PINT_EU_NOT_RUN_WARNING.format(release=release, env=env)]
+
             xml_bytes = xml.encode("utf-8") if isinstance(xml, str) else xml
 
-            if self._schematron:
+            # The local full-overlay slot holds BIS 3.0 rules, which refuse a PINT document.
+            if self._schematron and profile == "peppol-bis-3":
                 result = self._schematron.validate(xml_bytes, profile=profile)
                 return DocumentValidationResult(
                     valid=result.is_valid,
@@ -247,6 +308,7 @@ class BEDocumentValidator(BaseDocumentValidator):
                     errors=[f"{m.rule_id}: {m.text}" for m in result.errors],
                     warnings=[
                         _EN16931_BASE_ONLY_SCOPE_WARNING,
+                        *not_run,
                         *[f"{m.rule_id}: {m.text}" for m in result.warnings],
                     ],
                     metadata={
@@ -259,7 +321,7 @@ class BEDocumentValidator(BaseDocumentValidator):
             return DocumentValidationResult(
                 valid=False,
                 errors=[_PEPPOL_VALIDATION_UNAVAILABLE],
-                warnings=[],
+                warnings=not_run,
                 metadata={"profile": profile, "engine": "unavailable"},
             )
 
@@ -307,10 +369,21 @@ class BEDocumentValidator(BaseDocumentValidator):
             ProfileLiteral,
             "Validation profile: 'peppol-bis-3' (default), 'pint-eu', or 'mercurius'",
         ] = "peppol-bis-3",
+        exchange_date: Annotated[
+            str | None,
+            "pint-eu only: date (YYYY-MM-DD) on which the document is sent, which selects "
+            "the EU PINT rule release. Default: today",
+        ] = None,
     ) -> dict[str, object]:
         """Validate a UBL 2.1 XML invoice against Belgian business rules.
 
-        For 'peppol-bis-3'/'pint-eu': checks the CEN EN16931 base rules
+        For 'pint-eu' with a rule folder configured: runs the official EU PINT
+        rules of the release that applies on exchange_date (1.1.1 up to
+        2027-03-07, 1.1.2 from 2027-03-08), from the folder named by
+        BE_PINT_EU_1_1_1_ARTEFACTS_DIR or BE_PINT_EU_1_1_2_ARTEFACTS_DIR.
+        metadata.scope is then "pint-eu". A configured folder that cannot be
+        used gives an invalid result, never a pass.
+        For 'peppol-bis-3', and 'pint-eu' without a rule folder: checks the CEN EN16931 base rules
         (structural + arithmetic/totals, ~50 BR-* rules) via a compiled
         Schematron. Does NOT check the Peppol-specific overlay (profile ID
         registration, EndpointID scheme, narrowed code lists) — the result's
@@ -324,7 +397,16 @@ class BEDocumentValidator(BaseDocumentValidator):
         Returns a structured result with per-rule error and warning messages.
         """
         try:
-            result = self._validate_with_profile(xml, profile)
+            sent_on = date.fromisoformat(exchange_date) if exchange_date else None
+        except ValueError:
+            return {
+                "valid": False,
+                "profile": profile,
+                "errors": [f"INVALID-EXCHANGE-DATE: {exchange_date!r} is not YYYY-MM-DD."],
+                "warnings": [],
+            }
+        try:
+            result = self._validate_with_profile(xml, profile, sent_on)
             return cast(dict[str, object], result.to_dict())
         except ValidationError as exc:
             return {"valid": False, "profile": profile, "errors": [str(exc)], "warnings": []}
@@ -347,8 +429,6 @@ class BEDocumentValidator(BaseDocumentValidator):
         Returns:
             A violation message string if the rule fails, ``None`` if it passes.
         """
-        from lxml import etree  # noqa: PLC0415
-
         if not isinstance(root, etree._Element):  # noqa: SLF001
             return None
 

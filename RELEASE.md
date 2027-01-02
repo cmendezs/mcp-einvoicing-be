@@ -41,6 +41,14 @@ mcp-publisher publish
 
 ## Changelog
 
+### [0.12.0] - 2027-01-02
+#### Fixed
+- The `pint-eu` identifiers were wrong; regenerate `pint-eu` XML produced with earlier versions.
+#### Added
+- EU PINT 1.1.1 and 1.1.2 rules from operator folders, chosen by exchange date.
+#### Changed
+- Lower-bound pin on `mcp-einvoicing-core` raised to `>=1.46.1`.
+
 ### [0.11.0] - 2026-12-08
 #### Changed
 - Peppol BIS Billing 3.1.0: Belgian VAT numbers, `0208` enterprise numbers and `0088` GLNs are validated, and invalid values are rejected. Separators and a leading `0208:` prefix are removed.

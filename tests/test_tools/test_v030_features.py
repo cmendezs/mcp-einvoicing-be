@@ -120,7 +120,7 @@ class TestProfileIdEmission:
         data = {**minimal_invoice_data, "profile": "pint-eu"}
         invoice = BEInvoice.model_validate(data)
         xml_str = BEUBLSerializer().serialize_be_str(invoice)
-        assert "<cbc:ProfileID>urn:peppol:pint:billing-1</cbc:ProfileID>" in xml_str
+        assert "<cbc:ProfileID>urn:peppol:bis:billing</cbc:ProfileID>" in xml_str
 
 
 # ---------------------------------------------------------------------------
@@ -225,7 +225,7 @@ class TestBceApiKeyWarning:
 
 
 # ---------------------------------------------------------------------------
-# EU PINT v1.0.1 profile (BE-SC-15)
+# EU PINT profile (BE-SC-15)
 # ---------------------------------------------------------------------------
 
 
@@ -239,7 +239,9 @@ class TestPintEuProfile:
         data = {**minimal_invoice_data, "profile": "pint-eu"}
         invoice = BEInvoice.model_validate(data)
         xml_str = BEUBLSerializer().serialize_be_str(invoice)
-        assert "urn:peppol:pint:billing-1@en16931-2017@eu-3" in xml_str
+        assert (
+            "<cbc:CustomizationID>urn:peppol:pint:billing-1@eu-1</cbc:CustomizationID>" in xml_str
+        )
 
     def test_pint_eu_in_customization_ids(self):
         from mcp_einvoicing_be.standards.peppol_bis_3 import CUSTOMIZATION_IDS

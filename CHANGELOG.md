@@ -9,6 +9,22 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+## [0.12.0] - 2027-01-02
+
+EU PINT 1.1.1 and 1.1.2 support.
+
+### Fixed
+- **The `pint-eu` identifiers were wrong.** `customizationID` (BT-24) is now `urn:peppol:pint:billing-1@eu-1` and `profileID` (BT-23) is `urn:peppol:bis:billing`, as the EU PINT rules require (`ALIGNED-IBRP-004-EU`). The earlier values (`...@en16931-2017@eu-3`, `urn:peppol:pint:billing-1`) are rejected by both releases. Regenerate any `pint-eu` XML produced with an earlier version.
+- A BIS Billing 3.0 stylesheet placed in `specs/peppol_bis_3/` is no longer applied to `pint-eu` documents.
+
+### Added
+- `validate_invoice_be(profile="pint-eu")` runs the official EU PINT rules from a folder the operator supplies: `BE_PINT_EU_1_1_1_ARTEFACTS_DIR` (sent up to 2027-03-07) or `BE_PINT_EU_1_1_2_ARTEFACTS_DIR` (sent from 2027-03-08). The rule files are not shipped. Needs the `[xslt2]` extra.
+- `exchange_date` parameter of `validate_invoice_be`, to choose the release (for example to test 1.1.2 ahead of the switch).
+- Without a configured folder, `pint-eu` results keep the EN 16931 base check and add a `PINT-EU-RULES-NOT-RUN` warning.
+
+### Changed
+- Lower-bound pin on `mcp-einvoicing-core` raised to `>=1.46.1` (also for the `xslt2` extra).
+
 ## [0.11.0] - 2026-12-08
 
 Peppol BIS Billing 3.1.0 (mandatory from 2027-02-22).

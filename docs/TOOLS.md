@@ -2,7 +2,68 @@
 
 This file is generated from the MCP server's tool registry by `scripts/gen_tool_reference.py`. Do not edit it by hand; run the script instead.
 
-**Tools:** 18
+**Tools:** 50
+
+## `build_mls_message`
+
+Build a document-level MLS response and return it base64-encoded.
+
+For per-line responses, build the document directly with
+`mcp_einvoicing_core.peppol.mls.build_mls`.
+
+| Parameter | Type | Required | Default | Description |
+|---|---|---|---|---|
+| `mls_id` | string | yes |  | The ``cbc:ID`` of this MLS document. |
+| `issue_date` | string | yes |  | ISO date string, e.g. "2026-08-23". |
+| `sender_scheme_id` | string | yes |  | ICD scheme of the sending Access Point's endpoint. |
+| `sender_value` | string | yes |  | Sending Access Point's endpoint value. |
+| `receiver_scheme_id` | string | yes |  | ICD scheme of the receiving endpoint (normally the original message's SBDH ``MLS_TO`` scheme). |
+| `receiver_value` | string | yes |  | Receiving endpoint value. |
+| `document_reference_id` | string | yes |  | The SBDH ``InstanceIdentifier`` of the source message this MLS reports on. |
+| `response_code` | string | yes |  | "AB" (Acknowledged), "AP" (Accepted), or "RE" (Rejected). |
+| `issue_time` | string | no | `''` | Optional ISO time string, e.g. "12:00:00Z". |
+| `description` | string | no | `''` | Optional human-readable response text. |
+| `status_reason_code` | string | no | `''` | Optional: "SV", "BV", "BW", or "FD" (required by the Schematron when response_code is "RE"). |
+
+## `check_allowance_reason_code`
+
+Check whether *code* is a recognized allowance reason code.
+
+| Parameter | Type | Required | Default | Description |
+|---|---|---|---|---|
+| `code` | string | yes |  |  |
+
+## `check_charge_reason_code`
+
+Check whether *code* is a recognized charge reason code.
+
+| Parameter | Type | Required | Default | Description |
+|---|---|---|---|---|
+| `code` | string | yes |  |  |
+
+## `check_country_code`
+
+Check whether *code* is a recognized ISO 3166-1 alpha-2 country code.
+
+| Parameter | Type | Required | Default | Description |
+|---|---|---|---|---|
+| `code` | string | yes |  |  |
+
+## `check_currency_code`
+
+Check whether *code* is a recognized ISO 4217 currency code.
+
+| Parameter | Type | Required | Default | Description |
+|---|---|---|---|---|
+| `code` | string | yes |  |  |
+
+## `check_document_name_code`
+
+Check whether *code* is a recognized UNCL1001 document name code.
+
+| Parameter | Type | Required | Default | Description |
+|---|---|---|---|---|
+| `code` | string | yes |  |  |
 
 ## `check_document_type_id_in_codelist`
 
@@ -17,6 +78,38 @@ or removed) document type is still reported as found.
 | `scheme` | string | yes |  |  |
 | `value` | string | yes |  |  |
 
+## `check_eas_code`
+
+Check whether *code* is a recognized Electronic Address Scheme code.
+
+| Parameter | Type | Required | Default | Description |
+|---|---|---|---|---|
+| `code` | string | yes |  |  |
+
+## `check_icd_code`
+
+Check whether *code* is a recognized ISO 6523 ICD code.
+
+| Parameter | Type | Required | Default | Description |
+|---|---|---|---|---|
+| `code` | string | yes |  |  |
+
+## `check_item_type_code`
+
+Check whether *code* is a recognized item type identification code.
+
+| Parameter | Type | Required | Default | Description |
+|---|---|---|---|---|
+| `code` | string | yes |  |  |
+
+## `check_mime_code`
+
+Check whether *code* is a recognized MIME type for embedded attachments.
+
+| Parameter | Type | Required | Default | Description |
+|---|---|---|---|---|
+| `code` | string | yes |  |  |
+
 ## `check_participant_id_scheme_in_codelist`
 
 Check whether a 4-digit ISO 6523 ICD code (e.g. "0208") is a recognized Peppol scheme.
@@ -26,6 +119,14 @@ Requires EINVOICING_PEPPOL_CODELIST_DIR (see `list_participant_id_schemes`).
 | Parameter | Type | Required | Default | Description |
 |---|---|---|---|---|
 | `icd` | string | yes |  |  |
+
+## `check_payment_means_code`
+
+Check whether *code* is a recognized UNCL4461 payment means code.
+
+| Parameter | Type | Required | Default | Description |
+|---|---|---|---|---|
+| `code` | string | yes |  |  |
 
 ## `check_process_id_in_codelist`
 
@@ -37,6 +138,30 @@ Requires EINVOICING_PEPPOL_CODELIST_DIR (see `list_participant_id_schemes`).
 |---|---|---|---|---|
 | `scheme` | string | yes |  |  |
 | `value` | string | yes |  |  |
+
+## `check_reference_qualifier_code`
+
+Check whether *code* is a recognized UNCL1153 reference qualifier code.
+
+| Parameter | Type | Required | Default | Description |
+|---|---|---|---|---|
+| `code` | string | yes |  |  |
+
+## `check_vat_category_code`
+
+Check whether *code* is a recognized UNCL5305 VAT category code.
+
+| Parameter | Type | Required | Default | Description |
+|---|---|---|---|---|
+| `code` | string | yes |  |  |
+
+## `check_vatex_code`
+
+Check whether *code* is a recognized VATEX VAT exemption reason code.
+
+| Parameter | Type | Required | Default | Description |
+|---|---|---|---|---|
+| `code` | string | yes |  |  |
 
 ## `generate_invoice_be`
 
@@ -54,7 +179,13 @@ Returns a dict with:
 | Parameter | Type | Required | Default | Description |
 |---|---|---|---|---|
 | `invoice_data` | object | yes |  | Invoice fields matching the BEInvoice schema |
-| `profile` | string | no | `'peppol-bis-3'` | Target profile: 'peppol-bis-3' (default) or 'pint-eu' (EU PINT v1.0.1) |
+| `profile` | string | no | `'peppol-bis-3'` | Target profile: 'peppol-bis-3' (default) or 'pint-eu' (EU PINT) |
+
+## `get_en16931_codelist_version`
+
+Report the CEF EN 16931 code-list release version(s) currently configured locally.
+
+_No parameters._
 
 ## `get_invoice_types_be`
 
@@ -72,6 +203,36 @@ Report the OpenPeppol eDEC code list release version(s) currently configured loc
 
 _No parameters._
 
+## `list_allowance_reason_codes`
+
+List allowance reason codes from the CEF EN 16931 code list.
+
+_No parameters._
+
+## `list_charge_reason_codes`
+
+List charge reason codes from the CEF EN 16931 code list.
+
+_No parameters._
+
+## `list_country_codes`
+
+List ISO 3166-1 alpha-2 country codes from the CEF EN 16931 code list.
+
+_No parameters._
+
+## `list_currency_codes`
+
+List ISO 4217 currency codes from the CEF EN 16931 code list.
+
+_No parameters._
+
+## `list_document_name_codes`
+
+List UNCL1001 document name codes from the CEF EN 16931 code list.
+
+_No parameters._
+
 ## `list_document_type_ids`
 
 List Peppol document type identifiers from the OpenPeppol eDEC code list.
@@ -81,6 +242,30 @@ Requires EINVOICING_PEPPOL_CODELIST_DIR (see `list_participant_id_schemes`).
 | Parameter | Type | Required | Default | Description |
 |---|---|---|---|---|
 | `active_only` | boolean | no | `True` | When True (default), omit deprecated/removed entries. |
+
+## `list_eas_codes`
+
+List Electronic Address Scheme (EAS) codes from the CEF EN 16931 code list.
+
+_No parameters._
+
+## `list_icd_codes`
+
+List ISO 6523 ICD codes from the CEF EN 16931 code list.
+
+_No parameters._
+
+## `list_item_type_codes`
+
+List item type identification codes from the CEF EN 16931 code list.
+
+_No parameters._
+
+## `list_mime_codes`
+
+List recognized MIME types for embedded attachments.
+
+_No parameters._
 
 ## `list_participant_id_schemes`
 
@@ -95,6 +280,12 @@ bundled with this package, no confirmed redistribution rights, see
 |---|---|---|---|---|
 | `active_only` | boolean | no | `True` | When True (default), omit deprecated/removed entries. |
 
+## `list_payment_means_codes`
+
+List UNCL4461 payment means codes from the CEF EN 16931 code list.
+
+_No parameters._
+
 ## `list_process_ids`
 
 List Peppol process identifiers from the OpenPeppol eDEC code list.
@@ -105,6 +296,12 @@ Requires EINVOICING_PEPPOL_CODELIST_DIR (see `list_participant_id_schemes`).
 |---|---|---|---|---|
 | `active_only` | boolean | no | `True` | When True (default), omit deprecated/removed entries. |
 
+## `list_reference_qualifier_codes`
+
+List UNCL1153 reference qualifier codes from the CEF EN 16931 code list.
+
+_No parameters._
+
 ## `list_spis_use_case_ids`
 
 List Peppol SPIS use case identifiers from the OpenPeppol eDEC code list.
@@ -114,6 +311,18 @@ Requires EINVOICING_PEPPOL_CODELIST_DIR (see `list_participant_id_schemes`).
 | Parameter | Type | Required | Default | Description |
 |---|---|---|---|---|
 | `active_only` | boolean | no | `True` | When True (default), omit deprecated/removed entries. |
+
+## `list_vat_category_codes`
+
+List UNCL5305 VAT category codes from the CEF EN 16931 code list.
+
+_No parameters._
+
+## `list_vatex_codes`
+
+List VATEX (VAT exemption reason) codes from the CEF EN 16931 code list.
+
+_No parameters._
 
 ## `lookup_vat_be`
 
@@ -134,7 +343,7 @@ access to the full BCE dataset.
 
 Parse a UBL 2.1 XML invoice into a structured dict.
 
-Accepts a Peppol BIS Billing 3.0 or EU PINT v1.0.1 UBL 2.1 document and
+Accepts a Peppol BIS Billing 3.0 or EU PINT UBL 2.1 document and
 extracts the EN 16931 core field set (header, parties, lines, tax breakdown,
 totals) plus Belgian extensions (OGM/VCS reference, endpoint scheme info).
 
@@ -144,6 +353,24 @@ on success, or ``{"success": false, "error": "..."}`` on parse failure.
 | Parameter | Type | Required | Default | Description |
 |---|---|---|---|---|
 | `xml_content` | string | yes |  | Raw UBL 2.1 XML invoice content (Peppol BIS 3.0) |
+
+## `peppol_directory_search`
+
+Search the Peppol Directory for registered participants.
+
+Public, unauthenticated search (no relation to SMP lookup). At least
+one of q/participant/name/country/doctype must be supplied.
+
+| Parameter | Type | Required | Default | Description |
+|---|---|---|---|---|
+| `q` | string | null | no | `None` | General purpose query term, matched across all fields. |
+| `participant` | string | null | no | `None` | Exact match on a scheme-qualified participant ID (e.g. "iso6523-actorid-upis::0208:0123456789"). |
+| `name` | string | null | no | `None` | Partial match on business entity name (min. 3 characters). |
+| `country` | string | null | no | `None` | Exact match on ISO 3166-2 country code. |
+| `doctype` | string | null | no | `None` | Exact match on a full document type identifier URN. |
+| `result_page_index` | integer | no | `0` | 0-based result page index. |
+| `result_page_count` | integer | no | `20` | Results per page. |
+| `environment` | string | no | `'production'` | "production" or "test". |
 
 ## `peppol_get_service_endpoint`
 
@@ -220,11 +447,28 @@ Returns a dict with:
 |---|---|---|---|---|
 | `data` | object | yes |  | Source invoice data matching the BEInvoice schema |
 
+## `validate_eusr_report`
+
+Validate a Peppol End User Statistics Report (EUSR) document.
+
+Runs XSD structural validation, then Schematron business rules
+(requires the ``[xslt2]`` optional extra).
+
+| Parameter | Type | Required | Default | Description |
+|---|---|---|---|---|
+| `report_xml_base64` | string | yes |  | Base64-encoded EUSR XML document. |
+
 ## `validate_invoice_be`
 
 Validate a UBL 2.1 XML invoice against Belgian business rules.
 
-For 'peppol-bis-3'/'pint-eu': checks the CEN EN16931 base rules
+For 'pint-eu' with a rule folder configured: runs the official EU PINT
+rules of the release that applies on exchange_date (1.1.1 up to
+2027-03-07, 1.1.2 from 2027-03-08), from the folder named by
+BE_PINT_EU_1_1_1_ARTEFACTS_DIR or BE_PINT_EU_1_1_2_ARTEFACTS_DIR.
+metadata.scope is then "pint-eu". A configured folder that cannot be
+used gives an invalid result, never a pass.
+For 'peppol-bis-3', and 'pint-eu' without a rule folder: checks the CEN EN16931 base rules
 (structural + arithmetic/totals, ~50 BR-* rules) via a compiled
 Schematron. Does NOT check the Peppol-specific overlay (profile ID
 registration, EndpointID scheme, narrowed code lists) — the result's
@@ -241,3 +485,27 @@ Returns a structured result with per-rule error and warning messages.
 |---|---|---|---|---|
 | `xml` | string | yes |  | Raw UBL 2.1 XML invoice content |
 | `profile` | string | no | `'peppol-bis-3'` | Validation profile: 'peppol-bis-3' (default), 'pint-eu', or 'mercurius' |
+| `exchange_date` | string | null | no | `None` | pint-eu only: date (YYYY-MM-DD) on which the document is sent, which selects the EU PINT rule release. Default: today |
+
+## `validate_mls_message`
+
+Validate a Peppol Message Level Status (MLS) document.
+
+Runs the bundled MLS Schematron rules (requires the ``[xslt2]``
+optional extra). No bespoke MLS XSD exists — full UBL 2.1 XSD
+validation is out of scope.
+
+| Parameter | Type | Required | Default | Description |
+|---|---|---|---|---|
+| `mls_xml_base64` | string | yes |  | Base64-encoded MLS (UBL ApplicationResponse-2) XML. |
+
+## `validate_tsr_report`
+
+Validate a Peppol Transaction Statistics Report (TSR) document.
+
+Runs XSD structural validation, then Schematron business rules
+(requires the ``[xslt2]`` optional extra).
+
+| Parameter | Type | Required | Default | Description |
+|---|---|---|---|---|
+| `report_xml_base64` | string | yes |  | Base64-encoded TSR XML document. |

@@ -3,13 +3,13 @@
 # UBL customizationID values (BT-24)
 CUSTOMIZATION_IDS: dict[str, str] = {
     "peppol-bis-3": ("urn:cen.eu:en16931:2017#compliant#urn:fdc:peppol.eu:2017:poacc:billing:3.0"),
-    "pint-eu": ("urn:peppol:pint:billing-1@en16931-2017@eu-3"),
+    "pint-eu": "urn:peppol:pint:billing-1@eu-1",
 }
 
 # UBL profileID values (BT-23)
 PROFILE_IDS: dict[str, str] = {
     "peppol-bis-3": "urn:fdc:peppol.eu:2017:poacc:billing:01:1.0",
-    "pint-eu": "urn:peppol:pint:billing-1",
+    "pint-eu": "urn:peppol:bis:billing",
 }
 
 # PEPPOL_BIS3_RULES (a hand-rolled ~10-of-50+ rule XPath approximation of the

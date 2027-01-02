@@ -52,6 +52,8 @@ uv sync --all-extras
 | `PEPPOL_SML_URL` | Override the SML lookup URL | (auto) |
 | `EINVOICING_PEPPOL_CODELIST_DIR` | Local directory containing your own copy of the OpenPeppol eDEC Code Lists, required by the codelist tools (not bundled with this package; see `mcp-einvoicing-core` README) | — |
 | `EINVOICING_EN16931_CODELIST_DIR` | Local directory containing your own copy of the CEF "Digital Building Blocks" EN 16931 semantic code lists, required by the EN 16931 codelist tools (not bundled; see `mcp-einvoicing-core` README) | — |
+| `BE_PINT_EU_1_1_1_ARTEFACTS_DIR` | Folder of the unzipped official EU PINT 1.1.1 resource archive (not bundled); validates `pint-eu` invoices sent up to 2027-03-07 | — |
+| `BE_PINT_EU_1_1_2_ARTEFACTS_DIR` | Folder of the unzipped official EU PINT 1.1.2 resource archive (not bundled); validates `pint-eu` invoices sent from 2027-03-08 | — |
 | `LOG_LEVEL` | Logging level: `DEBUG`, `INFO`, `WARNING`, `ERROR` | `INFO` |
 
 The EUSR/TSR reporting and MLS tools additionally require the `[xslt2]` extra (`pip install "mcp-einvoicing-be[xslt2]"`) for Schematron validation.
@@ -145,10 +147,13 @@ The file is automatically reloaded on save. You can also open the config via the
 
 Validates a UBL 2.1 XML invoice. The `peppol-bis-3`/`pint-eu` profiles run real Schematron validation against the CEN EN 16931 base rules (~50 `BR-*` structural/arithmetic rules, via `mcp-einvoicing-core`'s bundled base Schematron — see CHANGELOG.md v0.8.0). This does not check the Peppol-specific overlay rules (no confirmed OpenPeppol redistribution rights); results carry an explicit `en16931-base-only` scope warning and should not be read as full Peppol BIS3 conformance. The `mercurius` profile runs the Mercurius-specific overlay (endpoint scheme, PO reference) but does not check base EN 16931/Peppol BIS 3.0 compliance.
 
+With one of the `BE_PINT_EU_*_ARTEFACTS_DIR` folders set and the `[xslt2]` extra installed, `pint-eu` runs the official EU PINT rules of the release that applies on `exchange_date` (default today) instead of the base rules. A configured folder that cannot be used gives an invalid result.
+
 | Parameter | Type | Required | Description |
 |---|---|---|---|
 | `xml` | `string` | yes | Raw UBL 2.1 XML content |
-| `profile` | `string` | no | `peppol-bis-3` (default) or `mercurius` |
+| `profile` | `string` | no | `peppol-bis-3` (default), `pint-eu` or `mercurius` |
+| `exchange_date` | `string` | no | `pint-eu` only: date (YYYY-MM-DD) on which the document is sent, which selects the EU PINT release. Default: today |
 
 Returns a `ValidationResult` with `valid`, `errors`, and `warnings` (each carrying the failed rule ID and a human-readable message).
 
@@ -161,7 +166,7 @@ Generates a valid UBL 2.1 Belgian e-invoice XML document from structured data.
 | Parameter | Type | Required | Description |
 |---|---|---|---|
 | `invoice_data` | `object` | yes | Invoice fields (see `InvoiceInput` schema below) |
-| `profile` | `string` | no | `peppol-bis-3` (default) |
+| `profile` | `string` | no | `peppol-bis-3` (default) or `pint-eu` |
 
 The `InvoiceInput` object supports:
 
@@ -283,6 +288,7 @@ mcp-einvoicing-be/
 │       ├── standards/
 │       │   ├── __init__.py
 │       │   ├── peppol_bis_3.py    # Peppol BIS Billing 3.0 rules & customization IDs
+│       │   ├── pint_eu.py         # EU PINT releases and rule folders
 │       │   ├── ubl.py             # UBL 2.1 namespace constants & XML helpers
 │       │   └── mercurius.py       # Mercurius network config & overlay rules
 │       └── utils/

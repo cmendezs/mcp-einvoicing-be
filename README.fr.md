@@ -52,6 +52,8 @@ uv sync --all-extras
 | `PEPPOL_SML_URL` | Remplacer l'URL de recherche SML | (auto) |
 | `EINVOICING_PEPPOL_CODELIST_DIR` | Répertoire local contenant votre propre copie des listes de codes eDEC OpenPeppol, requis par les outils de listes de codes (non fourni avec ce paquet ; voir le README de `mcp-einvoicing-core`) | — |
 | `EINVOICING_EN16931_CODELIST_DIR` | Répertoire local contenant votre propre copie des listes de codes sémantiques EN 16931 du CEF « Digital Building Blocks », requis par les outils de listes de codes EN 16931 (non fourni ; voir le README de `mcp-einvoicing-core`) | — |
+| `BE_PINT_EU_1_1_1_ARTEFACTS_DIR` | Répertoire de l'archive officielle de ressources EU PINT 1.1.1 décompressée (non fournie) ; valide les factures `pint-eu` envoyées jusqu'au 2027-03-07 | — |
+| `BE_PINT_EU_1_1_2_ARTEFACTS_DIR` | Répertoire de l'archive officielle de ressources EU PINT 1.1.2 décompressée (non fournie) ; valide les factures `pint-eu` envoyées à partir du 2027-03-08 | — |
 | `LOG_LEVEL` | Niveau de journalisation : `DEBUG`, `INFO`, `WARNING`, `ERROR` | `INFO` |
 
 Les outils de rapport EUSR/TSR et MLS nécessitent en plus l'extra `[xslt2]` (`pip install "mcp-einvoicing-be[xslt2]"`) pour la validation Schematron.
@@ -145,10 +147,13 @@ Le fichier est rechargé automatiquement à la sauvegarde. Vous pouvez égalemen
 
 Valide une facture XML UBL 2.1. Les profils `peppol-bis-3`/`pint-eu` executent une validation Schematron reelle sur les regles de base CEN EN 16931 (~50 regles structurelles/arithmetiques `BR-*`, via le Schematron de base fourni par `mcp-einvoicing-core` — voir CHANGELOG.md v0.8.0). Cela ne verifie pas les regles de la couche specifique Peppol (aucun droit de redistribution confirme aupres d'OpenPeppol) ; les resultats portent un avertissement explicite de portee `en16931-base-only` et ne doivent pas etre lus comme une conformite Peppol BIS3 complete. Le profil `mercurius` applique la couche specifique Mercurius (schema de point de terminaison, reference de bon de commande) mais ne verifie pas la conformite EN 16931/Peppol BIS 3.0 de base.
 
+Lorsqu'un des répertoires `BE_PINT_EU_*_ARTEFACTS_DIR` est défini et que l'extra `[xslt2]` est installé, `pint-eu` applique les règles officielles EU PINT de la version en vigueur à la date `exchange_date` (par défaut aujourd'hui) au lieu des règles de base. Un répertoire configuré mais inutilisable donne un résultat invalide.
+
 | Parametre | Type | Requis | Description |
 |---|---|---|---|
 | `xml` | `string` | oui | Contenu XML UBL 2.1 brut |
-| `profile` | `string` | non | `peppol-bis-3` (par defaut) ou `mercurius` |
+| `profile` | `string` | non | `peppol-bis-3` (par defaut), `pint-eu` ou `mercurius` |
+| `exchange_date` | `string` | non | `pint-eu` uniquement : date (AAAA-MM-JJ) d'envoi du document, qui détermine la version d'EU PINT. Par défaut : aujourd'hui |
 
 Retourne un `ValidationResult` avec `valid`, `errors` et `warnings` (chacun portant l'identifiant de la règle échouée et un message lisible).
 
@@ -161,7 +166,7 @@ Génère un document XML de facture électronique belge UBL 2.1 valide à partir
 | Paramètre | Type | Requis | Description |
 |---|---|---|---|
 | `invoice_data` | `object` | oui | Champs de la facture (voir le schéma `InvoiceInput` ci-dessous) |
-| `profile` | `string` | non | `peppol-bis-3` (par defaut) |
+| `profile` | `string` | non | `peppol-bis-3` (par defaut) ou `pint-eu` |
 
 L'objet `InvoiceInput` prend en charge :
 
@@ -283,6 +288,7 @@ mcp-einvoicing-be/
 │       ├── standards/
 │       │   ├── __init__.py
 │       │   ├── peppol_bis_3.py    # Règles et ID de personnalisation Peppol BIS Billing 3.0
+│       │   ├── pint_eu.py         # Versions EU PINT et répertoires de règles
 │       │   ├── ubl.py             # Constantes de namespace UBL 2.1 et utilitaires XML
 │       │   └── mercurius.py       # Configuration réseau Mercurius et règles de couche
 │       └── utils/
